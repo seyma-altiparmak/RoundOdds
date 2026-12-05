@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- the app's UI-free code is compiled straight into the tests -->
+    <Compile Include="..\..\src\RoundOdds\Core\**\*.cs" Link="Core\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\RoundOdds\App\*.cs" Link="App\%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\src\RoundOdds\Assets\model.json" LogicalName="RoundOdds.model.json" />
+    <EmbeddedResource Include="..\..\src\RoundOdds\Assets\demo.json" LogicalName="RoundOdds.demo.json" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>RoundOdds: kullanım</title>
+<style>
+  @page { size: A4; margin: 16mm 16mm; }
+  body { font-family: "Segoe UI", sans-serif; font-size: 10.5pt; color: #1d1f23; line-height: 1.45; }
+  h1 { font-size: 20pt; margin: 0 0 2px; }
+  .sub { color: #666; margin-bottom: 14px; }
+  h2 { font-size: 12.5pt; margin: 16px 0 6px; padding-bottom: 3px; border-bottom: 2px solid #5b8fd9; }
+  ol, ul { margin: 4px 0; padding-left: 20px; }
+  li { margin: 3px 0; }
+  code { font-family: Consolas, monospace; background: #eef1f5; padding: 0 4px; border-radius: 3px; font-size: 9.5pt; }
+  .img { display: flex; gap: 12px; align-items: flex-start; margin: 8px 0; }
+  .img img { border: 1px solid #ccd; border-radius: 4px; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0; }
+  td, th { border: 1px solid #d5d9e0; padding: 4px 7px; text-align: left; vertical-align: top; }
+  th { background: #f1f3f6; }
+  .note { background: #fff6e5; border-left: 4px solid #e3a33b; padding: 6px 10px; margin: 8px 0; }
+</style>
+</head>
+<body>
+<h1>RoundOdds</h1>
+<div class="sub">ONY projesindeki modelle CS2 maçlarında canlı raunt kazanma olasılığı: OBS overlay'i ve masaüstü uygulaması</div>
+
+<div class="img">
+  <img src="../docs/window_tr.png" style="width: 52%">
+  <img src="../docs/overlay.png" style="width: 45%">
+</div>
+
+<h2>Neler hazır</h2>
+<table>
+  <tr><th>Dosya</th><th>Ne işe yarar</th></tr>
+  <tr><td><code>D:\RoundOdds\dist\RoundOdds.exe</code></td><td>Uygulamanın kendisi. Tek dosya, kurulum ve .NET gerekmez (72 MB).</td></tr>
+  <tr><td><code>src\RoundOdds\</code></td><td>Kaynak kod (C#). Model <code>Assets\model.json</code>'da, overlay sayfası <code>Assets\overlay.html</code>'de.</td></tr>
+  <tr><td><code>tests\</code>, <code>tools\</code></td><td>MATLAB'le karşılaştırma testi, modeli MATLAB'den dışa aktaran betik, uçtan uca testler.</td></tr>
+  <tr><td><code>README.md</code></td><td>GitHub için İngilizce açıklama (ekran görüntüleri <code>docs\</code>'ta).</td></tr>
+</table>
+
+<h2>Hemen dene (CS2 gerekmez)</h2>
+<ol>
+  <li><code>RoundOdds.exe</code>'yi aç. Sağ üstteki düğmeyle dili Türkçe/English yapabilirsin (şu an Türkçe).</li>
+  <li><b>Demo oynat</b>'a bas: veri setindeki 3 gerçek raunt, çubuk canlı gibi oynar.</li>
+  <li>Overlay'i görmek için <b>Önizle</b>'ye bas, adres tarayıcıda açılır.</li>
+  <li>OBS'te: <b>Kaynak ekle → Tarayıcı</b>, adres <code>http://127.0.0.1:3515/overlay</code>, genişlik 600, yükseklik 90.
+      Demo oynarken çubuk OBS'te görünür.</li>
+</ol>
+
+<h2>Gerçek maçla dene</h2>
+<ol>
+  <li>Uygulamada <b>CS2'ye bağla</b>'ya bas. Uygulama CS2'nin <code>cfg</code> klasörüne küçük bir ayar dosyası yazar
+      (<code>gamestate_integration_roundodds.cfg</code>). <b>Kaldır</b> düğmesi bu dosyayı siler. CS2 açıksa kapatıp aç.</li>
+  <li>Maçı <b>izleyici olarak</b> aç: <b>İzle</b> sekmesinden bir maç ya da indirdiğin bir demo
+      (konsolda <code>playdemo dosyaadi</code>) ya da GOTV.</li>
+  <li>Pencerede durum <b>Canlı tahmin</b> olur, çubuk her 0,25 saniyede güncellenir.</li>
+</ol>
+<div class="note"><b>Kendin oynarken çalışmaz:</b> CS2, oyuncuya rakibin canını, parasını ya da silahını göndermez
+  (gönderseydi hile olurdu). O sırada overlay kendini gizler, pencerede "İzleyici verisi yok" yazar.
+  Bu yüzden asıl kullanım: maç izleyen yayıncılar, turnuva co-stream'leri, demo analizi.</div>
+
+<h2>Dürüst sınırlar</h2>
+<ul>
+  <li>Model, ONY projesindeki Newton çözümü. Test doğruluğu %75,3 ve C#'taki sonuç MATLAB'le birebir aynı
+      (17.811 anda en büyük fark 7e-16).</li>
+  <li>Veri 2019-2020 CS:GO turnuvalarından. CS2'de ekonomi ve silahlar çok yakın, ama canlı maçta %75'in biraz altı beklenmeli.</li>
+  <li>Ancient ve Anubis veri setinde yok. Bu haritalarda model Inferno'yu varsayar, overlay "harita eğitimde yok" yazar.</li>
+  <li>Satın alma süresinde tahmin yok (projede o anları atmıştık). Overlay o sırada "Satın alma" yazar,
+      istersen o arada gizleyebilirsin.</li>
+  <li>Gerçek bir CS2 maçında henüz denemedim. CS2'nin gönderdiği veri biçimini, veri setinden üretilmiş sahte
+      verilerle test ettim. İlk denemeyi sen yapacaksın; bir şey tutmazsa ekran görüntüsünü at, düzeltirim.</li>
+</ul>
+
+<h2>GitHub'a yüklerken</h2>
+<ul>
+  <li><code>D:\RoundOdds</code>'u olduğu gibi yükle. <code>.gitignore</code> derleme çıktılarını (<code>bin</code>, <code>obj</code>, <code>dist</code>)
+      ve test görüntülerini dışarıda bırakıyor.</li>
+  <li><code>RoundOdds.exe</code>'yi koda koyma. GitHub'da <b>Releases → yeni sürüm</b> açıp dosya olarak ekle.</li>
+  <li>Lisans dosyası koymadım. Açık kaynak yapacaksan bir lisans seçmen gerekiyor (MIT en yaygını).</li>
+  <li>Windows imzasız <code>.exe</code>'ler için ilk açılışta "Windows korudu" uyarısı verebilir: <b>Ek bilgi → Yine de çalıştır</b>.</li>
+</ul>
+</body>
+</html>

@@ -1,0 +1,10 @@
+bin/
+obj/
+dist/
+tests/chrome_profile/
+tests/shots/
+tests/e2e_events.txt
+*.user
+.vs/
+README.pdf
+tests/readme_preview.html

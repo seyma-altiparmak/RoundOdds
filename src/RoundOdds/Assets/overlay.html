@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>RoundOdds overlay</title>
+<style>
+  :root { --ct: #5b8fd9; --t: #e3a33b; --bg: rgba(14, 16, 20, 0.86); --fg: #f2f2f2; --dim: #9aa0a8; }
+  html, body { margin: 0; background: transparent; overflow: hidden; }
+  body { font-family: "Segoe UI", system-ui, sans-serif; color: var(--fg); }
+  #box { margin: 8px; width: 584px; padding: 10px 14px 9px; box-sizing: border-box; background: var(--bg);
+         border-radius: 10px; transition: opacity .5s; opacity: 0; }
+  #box.on { opacity: 1; }
+  .row { display: flex; align-items: center; gap: 10px; }
+  .side { font-weight: 700; font-size: 15px; width: 26px; letter-spacing: .5px; }
+  .side.ct { color: var(--ct); } .side.t { color: var(--t); text-align: right; }
+  .pct { font-weight: 800; font-size: 24px; width: 64px; font-variant-numeric: tabular-nums; }
+  .pct.ct { color: var(--ct); } .pct.t { color: var(--t); text-align: right; }
+  .bar { flex: 1; height: 14px; border-radius: 7px; overflow: hidden; display: flex; background: #2a2e35; }
+  .bar div { height: 100%; transition: width .7s ease, background-color .4s; }
+  #bct { background: var(--ct); } #bt { background: var(--t); }
+  #box.neutral #bct, #box.neutral #bt { background: #474c55; }
+  #box.neutral .pct { color: var(--dim); }
+  .cap { display: flex; justify-content: space-between; margin-top: 5px; font-size: 11.5px; color: var(--dim);
+         letter-spacing: .8px; text-transform: uppercase; }
+  .cap b { color: var(--fg); font-weight: 600; }
+  .cap .n { text-transform: none; }
+  body.compact #box { width: 360px; padding: 7px 10px 6px; }
+  body.compact .pct { font-size: 18px; width: 48px; }
+  body.compact .side { font-size: 12px; width: 22px; }
+  body.compact .bar { height: 10px; }
+  body.compact .cap { font-size: 10px; }
+</style>
+</head>
+<body>
+<div id="box" class="neutral">
+  <div class="row">
+    <span class="side ct">CT</span><span class="pct ct" id="pct">50%</span>
+    <div class="bar"><div id="bct" style="width:50%"></div><div id="bt" style="width:50%"></div></div>
+    <span class="pct t" id="pt">50%</span><span class="side t">T</span>
+  </div>
+  <div class="cap"><span id="left"></span><span id="right"></span></div>
+</div>
+<script>
+const q = new URLSearchParams(location.search);
+if (q.get('size') === 'compact') document.body.classList.add('compact');
+const tr = (q.get('lang') || navigator.language || 'en').toLowerCase().startsWith('tr');
+const L = tr ? {
+  title: 'Raunt kazanma olasılığı', buy: 'Satın alma', won: s => `${s} kazandı`,
+  said: (s, p) => `model: ${s} %${p}`, bomb: 'Bomba kuruldu', pct: p => `%${p}`, map: 'harita eğitimde yok'
+} : {
+  title: 'Round win probability', buy: 'Buy time', won: s => `${s} won`,
+  said: (s, p) => `model said ${s} ${p}%`, bomb: 'Bomb planted', pct: p => `${p}%`, map: 'map not in training data'
+};
+document.documentElement.lang = tr ? 'tr' : 'en';   // Turkish-correct uppercase (İ)
+const hideBuy = q.get('buy') === 'hide';
+const $ = id => document.getElementById(id);
+
+function setBar(pCT, neutral) {
+  const c = Math.round(pCT * 100);
+  $('bct').style.width = c + '%';
+  $('bt').style.width = (100 - c) + '%';
+  $('pct').textContent = L.pct(c);
+  $('pt').textContent = L.pct(100 - c);
+  $('box').classList.toggle('neutral', !!neutral);
+}
+
+function show(s) {
+  const box = $('box');
+  const mapNote = s.mapKnown ? '' : ' · ' + L.map;
+  if (s.status === 'Live') {
+    setBar(s.pCT, false);
+    $('left').innerHTML = `<b class="n">${s.ctAlive}v${s.tAlive}</b> · ${s.bomb ? L.bomb : L.title}${mapNote}`;
+    $('right').textContent = `${s.ctScore} – ${s.tScore}`;
+    box.classList.add('on');
+  } else if (s.status === 'RoundOver' && s.winner) {
+    const p = s.lastPT;
+    if (p != null) setBar(1 - p, true);
+    const fav = p == null ? '' : (p >= 0.5 ? L.said('T', Math.round(p * 100)) : L.said('CT', Math.round((1 - p) * 100)));
+    $('left').innerHTML = `<b>${L.won(s.winner)}</b>${fav ? ' · ' + fav : ''}`;
+    $('right').textContent = `${s.ctScore} – ${s.tScore}`;
+    box.classList.add('on');
+  } else if (s.status === 'BuyTime' && !hideBuy) {
+    setBar(0.5, true);
+    $('left').innerHTML = `<b>${L.buy}</b> · ${L.title}`;
+    $('right').textContent = `${s.ctScore} – ${s.tScore}`;
+    box.classList.add('on');
+  } else {
+    box.classList.remove('on');   // no data / not spectating / menu: viewers see nothing
+  }
+}
+
+function connect() {
+  const es = new EventSource('/events');
+  es.onmessage = e => show(JSON.parse(e.data));
+  es.onerror = () => { $('box').classList.remove('on'); };
+}
+if (q.get('preview') != null) {   // static preview, e.g. ?preview={"status":"Live","pCT":0.4,...}
+  let s = {status:'Live', pCT:0.68, ctAlive:4, tAlive:3, bomb:false, mapKnown:true, ctScore:7, tScore:5};
+  try { if (q.get('preview')) s = JSON.parse(q.get('preview')); } catch (e) {}
+  show(s);
+} else connect();
+</script>
+</body>
+</html>

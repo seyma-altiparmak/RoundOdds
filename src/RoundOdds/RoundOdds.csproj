@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <AssemblyName>RoundOdds</AssemblyName>
+    <RootNamespace>RoundOdds</RootNamespace>
+    <Version>1.0.0</Version>
+    <Product>RoundOdds</Product>
+    <Description>Live CS2 round win probability overlay for OBS</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\model.json" LogicalName="RoundOdds.model.json" />
+    <EmbeddedResource Include="Assets\overlay.html" LogicalName="RoundOdds.overlay.html" />
+    <EmbeddedResource Include="Assets\demo.json" LogicalName="RoundOdds.demo.json" />
+  </ItemGroup>
+</Project>
