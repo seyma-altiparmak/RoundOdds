@@ -496,3 +496,9 @@ The largest difference to MATLAB's probability is **7e-16** both times.
 - Model and analysis: CENG515 course project, Pamukkale University.
 - RoundOdds is not affiliated with or endorsed by Valve Corporation. Counter-Strike and CS2 are trademarks of
   Valve Corporation.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
+
+For entertainment and broadcast use only. Not betting advice.
