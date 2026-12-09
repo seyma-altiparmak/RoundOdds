@@ -39,19 +39,19 @@ public sealed class MainForm : Form
         AddHeader();
         Controls.Add(_live);
         Controls.Add(new Cs2Card(new GsiConfigFile(settings.Port, settings.Token)) { Bounds = new(24, 226, 552, 132) });
-        var obs = new ObsCard(settings) { Bounds = new(24, 370, 552, 150) };
+        var obs = new ObsCard(settings) { Bounds = new(24, 370, 552, 184) };
         obs.SettingsChanged += saveSettings;
         Controls.Add(obs);
 
-        _demoButton = Theme.Button(Loc.Demo, 24, 534, 130);
+        _demoButton = Theme.Button(Loc.Demo, 24, 568, 130);
         _demoButton.Click += (_, _) => { _demo.Toggle(); UpdateDemoButton(); };
         _demo.Stopped += () => OnUiThread(UpdateDemoButton);
         Controls.Add(_demoButton);
-        Controls.Add(Theme.Hint(Loc.DemoHint, 162, 541, 420));
+        Controls.Add(Theme.Hint(Loc.DemoHint, 162, 575, 420));
         Controls.Add(new Label
         {
             Text = Loc.ModelInfo(model.TestAccuracy), ForeColor = Theme.Dim, Font = Theme.Regular(8.25f),
-            Location = new(24, 568), AutoSize = true,
+            Location = new(24, 602), AutoSize = true,
         });
         ResumeLayout(true);
 
@@ -75,7 +75,7 @@ public sealed class MainForm : Form
         MaximizeBox = false;
         AutoScaleDimensions = new SizeF(96f, 96f);   // layout is in 96-dpi pixels; WinForms scales it
         AutoScaleMode = AutoScaleMode.Dpi;
-        ClientSize = new Size(600, 596);
+        ClientSize = new Size(600, 630);
         StartPosition = FormStartPosition.CenterScreen;
     }
 

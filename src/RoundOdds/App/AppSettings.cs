@@ -15,6 +15,8 @@ public sealed class AppSettings
     public bool HideBuyTime { get; set; }
     /// <summary>"", "tr" or "en"; empty follows the viewer's browser.</summary>
     public string OverlayLang { get; set; } = "";
+    /// <summary>One of <see cref="App.OverlayTheme.Codes"/>; empty is the default look.</summary>
+    public string OverlayTheme { get; set; } = "";
     /// <summary>"", "tr" or "en"; empty follows Windows.</summary>
     public string UiLang { get; set; } = "";
 
@@ -23,6 +25,7 @@ public sealed class AppSettings
         if (Port is < 1024 or > 65535) Port = DefaultPort;
         if (string.IsNullOrWhiteSpace(Token)) Token = Convert.ToHexString(RandomNumberGenerator.GetBytes(12)).ToLowerInvariant();
         if (OverlayLang is not ("" or "tr" or "en")) OverlayLang = "";
+        if (!App.OverlayTheme.IsKnown(OverlayTheme)) OverlayTheme = "";
         if (UiLang is not ("" or "tr" or "en")) UiLang = "";
     }
 }

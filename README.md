@@ -122,15 +122,19 @@ The options in the app build the URL for you. You can also add them by hand:
 | `lang` | `tr`, `en` | Overlay language. Without it, the browser's language decides. |
 | `size` | `compact` | Smaller bar (360 px wide). |
 | `buy` | `hide` | Hide the overlay during buy time instead of showing a grey 50/50 bar. |
+| `theme` | `dark`, `neon`, `team`, `light` | Ready-made colour theme. Without it, the default look. |
 | `preview` | JSON or empty | Static preview without the app's data, e.g. `?preview` (used for screenshots). |
 
-Example: `http://127.0.0.1:3515/overlay?lang=tr&size=compact&buy=hide`
+Example: `http://127.0.0.1:3515/overlay?lang=tr&size=compact&buy=hide&theme=neon`
 
-**Custom colours.** The page uses CSS variables. You can override them in OBS's *Custom CSS* box:
+**Custom colours.** The page uses CSS variables. You can override them in OBS's *Custom CSS* box. This works with
+every theme: your values win over the theme's.
 
 ```css
 :root { --ct: #4aa3ff; --t: #ffb02e; --bg: rgba(0, 0, 0, 0.7); --fg: #ffffff; --dim: #b0b0b0; }
 ```
+
+The bar's empty track and the grey buy-time bar use `--track` and `--neutral`.
 
 ## What the overlay shows
 
@@ -147,8 +151,8 @@ Example: `http://127.0.0.1:3515/overlay?lang=tr&size=compact&buy=hide`
 - **Live card**: status dot and status, the same bar as the overlay, and a line with map, score, alive count,
   time left and bomb.
 - **1 Connect CS2**: writes or removes the GSI file and shows whether it is in place.
-- **2 Add to OBS**: the overlay URL with **Copy** and **Preview**, plus the *Compact*, *Hide during buy time*
-  and language options.
+- **2 Add to OBS**: the overlay URL with **Copy** and **Preview**, plus the *Compact*, *Hide during buy time*,
+  language and *Theme* (Default, Dark, Neon, Team colours, Light) options.
 - **Play demo / Stop demo**: replays three test-set rounds (each with a bomb plant and a big swing) through the
   same pipeline as real CS2 data.
 - **Türkçe / English** (top right): switches the window language and restarts the app.
@@ -467,7 +471,7 @@ dotnet run --project tests/RoundOdds.Tests -c Release -- scenarios src/RoundOdds
 
 The largest difference to MATLAB's probability is **7e-16** both times.
 
-**scenarios** runs 91 checks:
+**scenarios** runs 95 checks:
 
 - **A full round:** freeze, live, plant, defuse (the bomb clock keeps running), round over (the last
   prediction is kept), next round.

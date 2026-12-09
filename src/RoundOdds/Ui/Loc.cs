@@ -74,6 +74,17 @@ public static class Loc
     public static string HideBuy => T("Satın almada gizle", "Hide during buy time");
     public static string OverlayLang => T("Overlay dili", "Overlay language");
     public static string Auto => T("Oto", "Auto");
+    public static string OverlayThemeLabel => T("Tema", "Theme");
+    public static string OverlayThemeTip => T("Overlay renkleri. OBS'teki Özel CSS her temanın üstüne yazar.",
+                                              "Overlay colours. Custom CSS in OBS still overrides any theme.");
+    public static string OverlayThemeName(string code) => code switch
+    {
+        "dark" => T("Koyu", "Dark"),
+        "neon" => T("Neon", "Neon"),
+        "team" => T("Takım renkleri", "Team colours"),
+        "light" => T("Açık renk", "Light"),
+        _ => T("Varsayılan", "Default"),
+    };
 
     // footer, tray, errors
     public static string Demo => T("Demo oynat", "Play demo");
