@@ -11,5 +11,6 @@
     <Compile Include="..\..\src\RoundOdds\App\*.cs" Link="App\%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\..\src\RoundOdds\Assets\model.json" LogicalName="RoundOdds.model.json" />
     <EmbeddedResource Include="..\..\src\RoundOdds\Assets\demo.json" LogicalName="RoundOdds.demo.json" />
+    <EmbeddedResource Include="..\..\src\RoundOdds\Assets\overlay.html" LogicalName="RoundOdds.overlay.html" />
   </ItemGroup>
 </Project>

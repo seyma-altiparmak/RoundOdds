@@ -38,9 +38,38 @@ public sealed class ObsCard : CardPanel
         _compact.CheckedChanged += (_, _) => { _settings.Compact = _compact.Checked; Changed(); };
         _hideBuy.CheckedChanged += (_, _) => { _settings.HideBuyTime = _hideBuy.Checked; Changed(); };
 
-        Controls.AddRange(new Control[] { _url, _copy, preview, _compact, _hideBuy, Theme.Hint(Loc.ObsHint, 16, 118, 524) });
+        Controls.AddRange(new Control[] { _url, _copy, preview, _compact, _hideBuy, Theme.Hint(Loc.ObsHint, 16, 152, 524) });
         AddLanguageButtons();
+        AddThemeList();
         RefreshView();
+    }
+
+    private void AddThemeList()
+    {
+        var label = new Label { Text = Loc.OverlayThemeLabel, Location = new(16, 123), AutoSize = true };
+        var list = new ComboBox
+        {
+            Bounds = new(130, 119, 180, 28), DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat,
+            BackColor = Theme.Background, ForeColor = Theme.Text,
+            DrawMode = DrawMode.OwnerDrawFixed, ItemHeight = 20,   // a DropDownList ignores BackColor unless drawn here
+        };
+        list.DrawItem += (_, e) =>
+        {
+            if (e.Index < 0) return;
+            bool hot = (e.State & DrawItemState.Selected) != 0 && (e.State & DrawItemState.ComboBoxEdit) == 0;
+            using var back = new SolidBrush(hot ? Theme.Neutral : Theme.Background);
+            e.Graphics.FillRectangle(back, e.Bounds);
+            TextRenderer.DrawText(e.Graphics, list.Items[e.Index]?.ToString(), list.Font, e.Bounds, Theme.Text,
+                                  TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+        };
+        foreach (var code in OverlayTheme.Codes) list.Items.Add(Loc.OverlayThemeName(code));
+        list.SelectedIndex = Math.Max(0, Array.IndexOf(OverlayTheme.Codes, _settings.OverlayTheme));
+        list.SelectedIndexChanged += (_, _) => { _settings.OverlayTheme = OverlayTheme.Codes[list.SelectedIndex]; Changed(); };
+        var tip = new ToolTip();
+        tip.SetToolTip(list, Loc.OverlayThemeTip);
+        tip.SetToolTip(label, Loc.OverlayThemeTip);
+        Controls.Add(label);
+        Controls.Add(list);
     }
 
     private void AddLanguageButtons()

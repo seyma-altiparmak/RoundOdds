@@ -260,6 +260,16 @@ public static class Scenarios
             Check(fixedUp.Port == AppSettings.DefaultPort && fixedUp.OverlayLang == "" && fixedUp.Token == "abc", "invalid values normalized");
             Check(OverlayUrl.For(new AppSettings { Port = 3515, Compact = true, HideBuyTime = true, OverlayLang = "en" })
                   == "http://127.0.0.1:3515/overlay?lang=en&size=compact&buy=hide", "overlay URL with options");
+            Check(OverlayUrl.For(new AppSettings { Port = 3515, OverlayTheme = "neon" })
+                  == "http://127.0.0.1:3515/overlay?theme=neon", "overlay URL with theme");
+            s.OverlayTheme = "light";
+            store.Save(s);
+            Check(store.Load().OverlayTheme == "light", "overlay theme round-trip");
+            File.WriteAllText(file, "{\"OverlayTheme\": \"pink\", \"Token\": \"abc\"}");
+            Check(store.Load().OverlayTheme == "", "unknown overlay theme → default");
+            string html = System.Text.Encoding.UTF8.GetString(Resources.Bytes(Resources.OverlayHtml));
+            Check(OverlayTheme.Codes.Where(c => c != "").All(c => html.Contains("html.theme-" + c) && html.Contains($"'{c}'")),
+                  "every theme in the list exists in overlay.html");
         }
         finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
     }

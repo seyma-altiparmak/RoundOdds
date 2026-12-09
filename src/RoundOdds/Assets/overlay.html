@@ -4,21 +4,35 @@
 <meta charset="utf-8">
 <title>RoundOdds overlay</title>
 <style>
-  :root { --ct: #5b8fd9; --t: #e3a33b; --bg: rgba(14, 16, 20, 0.86); --fg: #f2f2f2; --dim: #9aa0a8; }
+  /* Colours. :where() keeps these at zero specificity, so a plain ":root { --ct: ... }" in OBS's
+     Custom CSS box always wins, with or without ?theme=. */
+  :where(:root) { --ct: #5b8fd9; --t: #e3a33b; --bg: rgba(14, 16, 20, 0.86); --fg: #f2f2f2; --dim: #9aa0a8;
+                  --track: #2a2e35; --neutral: #474c55; --glow: 0px; --shadow: none; }
+  /* ?theme=dark|neon|team|light */
+  :where(html.theme-dark)  { --ct: #4f7fc4; --t: #cf9433; --bg: rgba(5, 6, 8, 0.95); --fg: #e6e6e6; --dim: #858b94;
+                             --track: #1a1d22; --neutral: #3a3e46; }
+  :where(html.theme-neon)  { --ct: #00e5ff; --t: #ffd400; --bg: rgba(10, 6, 24, 0.88); --fg: #ffffff; --dim: #b3a8e6;
+                             --track: #221a40; --neutral: #4d4575; --glow: 8px; }
+  :where(html.theme-team)  { --ct: #3d7eff; --t: #ffae00; --bg: rgba(14, 16, 20, 0.88); --fg: #ffffff; --dim: #a3a9b2;
+                             --track: #2a2e35; --neutral: #4b505a; }
+  :where(html.theme-light) { --ct: #2563c9; --t: #c2770a; --bg: rgba(250, 250, 252, 0.95); --fg: #15171c; --dim: #5a606a;
+                             --track: #d8dbe0; --neutral: #b0b5bd; --shadow: 0 1px 4px rgba(0, 0, 0, 0.3); }
   html, body { margin: 0; background: transparent; overflow: hidden; }
   body { font-family: "Segoe UI", system-ui, sans-serif; color: var(--fg); }
   #box { margin: 8px; width: 584px; padding: 10px 14px 9px; box-sizing: border-box; background: var(--bg);
-         border-radius: 10px; transition: opacity .5s; opacity: 0; }
+         border-radius: 10px; box-shadow: var(--shadow); transition: opacity .5s; opacity: 0; }
   #box.on { opacity: 1; }
   .row { display: flex; align-items: center; gap: 10px; }
   .side { font-weight: 700; font-size: 15px; width: 26px; letter-spacing: .5px; }
   .side.ct { color: var(--ct); } .side.t { color: var(--t); text-align: right; }
-  .pct { font-weight: 800; font-size: 24px; width: 64px; font-variant-numeric: tabular-nums; }
+  .pct { font-weight: 800; font-size: 24px; width: 64px; font-variant-numeric: tabular-nums;
+         text-shadow: 0 0 var(--glow) currentColor; }
   .pct.ct { color: var(--ct); } .pct.t { color: var(--t); text-align: right; }
-  .bar { flex: 1; height: 14px; border-radius: 7px; overflow: hidden; display: flex; background: #2a2e35; }
+  .bar { flex: 1; height: 14px; border-radius: 7px; overflow: hidden; display: flex; background: var(--track); }
   .bar div { height: 100%; transition: width .7s ease, background-color .4s; }
   #bct { background: var(--ct); } #bt { background: var(--t); }
-  #box.neutral #bct, #box.neutral #bt { background: #474c55; }
+  #box.neutral #bct, #box.neutral #bt { background: var(--neutral); }
+  #box.neutral .pct { text-shadow: none; }
   #box.neutral .pct { color: var(--dim); }
   .cap { display: flex; justify-content: space-between; margin-top: 5px; font-size: 11.5px; color: var(--dim);
          letter-spacing: .8px; text-transform: uppercase; }
@@ -43,6 +57,8 @@
 <script>
 const q = new URLSearchParams(location.search);
 if (q.get('size') === 'compact') document.body.classList.add('compact');
+const theme = q.get('theme');
+if (['dark', 'neon', 'team', 'light'].includes(theme)) document.documentElement.classList.add('theme-' + theme);
 const tr = (q.get('lang') || navigator.language || 'en').toLowerCase().startsWith('tr');
 const L = tr ? {
   title: 'Raunt kazanma olasılığı', buy: 'Satın alma', won: s => `${s} kazandı`,
